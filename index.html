@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banderas del Mundo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav class="top-nav">
+    <div class="nav-logo">
+      <i class="ph-bold ph-globe-hemisphere-west"></i>
+      <span>Banderas</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-play" onclick="switchTab('play')"><i class="ph ph-game-controller"></i>
+        Jugar</button>
+      <button class="nav-tab" id="tab-study" onclick="switchTab('study')"><i class="ph ph-book-open"></i>
+        Estudiar</button>
+      <button class="nav-tab" id="tab-stats" onclick="switchTab('stats')"><i class="ph ph-chart-bar"></i> Stats</button>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="home-grid">
+      <div class="hero-col">
+        <div class="hero-icon-wrap"><i class="ph-bold ph-globe-hemisphere-west hero-icon"></i></div>
+        <h1>Banderas<br />del Mundo</h1>
+        <p class="hero-sub">Pon a prueba tus conocimientos geográficos. Selecciona qué banderas quieres jugar y
+          demuestra cuántos países conoces.</p>
+        <div class="rules-block">
+          <div class="rules-title">Cómo jugar</div>
+          <div class="rule-row"><i class="ph ph-flag"></i><span>Aparece una bandera, escribe el nombre del país</span>
+          </div>
+          <div class="rule-row"><i class="ph ph-skip-forward"></i><span>Puedes pasar y volver a las pendientes</span>
+          </div>
+          <div class="rule-row"><i class="ph ph-repeat"></i><span>Varios intentos — cada fallo cuenta en el
+              porcentaje</span></div>
+          <div class="rule-row"><i class="ph ph-clock"></i><span>El tiempo depende del modo elegido</span></div>
+        </div>
+      </div>
+
+      <div class="filter-col">
+        <div class="filter-card">
+          <div class="filter-card-header">
+            <i class="ph ph-funnel"></i>
+            <span>Selección de banderas</span>
+            <div class="filter-badge" id="filter-count">0</div>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-label">Selección rápida</div>
+            <div class="preset-row">
+              <button class="preset-btn active" data-preset="all" onclick="applyPreset('all')">Todo</button>
+              <button class="preset-btn" data-preset="countries" onclick="applyPreset('countries')">Solo países</button>
+              <button class="preset-btn" data-preset="territories" onclick="applyPreset('territories')">Solo
+                territorios</button>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-label">Países por continente</div>
+            <div class="toggle-row" id="continent-row">
+              <button class="tog active" data-continent="europa" onclick="toggleContinent(this)">Europa</button>
+              <button class="tog active" data-continent="africa" onclick="toggleContinent(this)">África</button>
+              <button class="tog active" data-continent="asia" onclick="toggleContinent(this)">Asia</button>
+              <button class="tog active" data-continent="america_norte" onclick="toggleContinent(this)">Am.
+                Norte</button>
+              <button class="tog active" data-continent="america_sur" onclick="toggleContinent(this)">Am. Sur</button>
+              <button class="tog active" data-continent="oceania" onclick="toggleContinent(this)">Oceanía</button>
+            </div>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-label">Territorios y regiones</div>
+            <div class="toggle-row" id="territory-row">
+              <button class="tog ter-btn active" data-group="caribe" onclick="toggleGroup(this)">Caribe</button>
+              <button class="tog ter-btn active" data-group="atlantico" onclick="toggleGroup(this)">Atlántico</button>
+              <button class="tog ter-btn active" data-group="pacifico"
+                onclick="toggleGroup(this)">Asia-Pacífico</button>
+              <button class="tog ter-btn active" data-group="indico" onclick="toggleGroup(this)">África/Índico</button>
+              <button class="tog ter-btn active" data-group="otros" onclick="toggleGroup(this)">Otros</button>
+            </div>
+            <div id="ter-individual-wrap" class="ter-individual-wrap hidden">
+              <div id="ter-individual-list" class="ter-individual-list"></div>
+            </div>
+            <button class="link-btn" id="ter-toggle-individual" onclick="toggleIndividualTer()">
+              <i class="ph ph-list-checks"></i> Selección individual de territorios
+            </button>
+          </div>
+
+          <!-- Mode selector -->
+          <div class="filter-block">
+            <div class="filter-label">Modo de juego</div>
+            <div class="mode-row">
+              <button class="mode-btn" data-mode="blitz" onclick="setMode(this,'blitz')">
+                <i class="ph ph-lightning"></i>
+                <div>
+                  <div class="mode-name">Contrarreloj</div>
+                  <div class="mode-desc">5 min fijos</div>
+                </div>
+              </button>
+              <button class="mode-btn active" data-mode="normal" onclick="setMode(this,'normal')">
+                <i class="ph ph-timer"></i>
+                <div>
+                  <div class="mode-name">Normal</div>
+                  <div class="mode-desc" id="mode-time-desc">calculando...</div>
+                </div>
+              </button>
+              <button class="mode-btn" data-mode="free" onclick="setMode(this,'free')">
+                <i class="ph ph-infinity"></i>
+                <div>
+                  <div class="mode-name">Sin límite</div>
+                  <div class="mode-desc">Tiempo libre</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-footer">
+            <button class="btn-start" id="btn-start" onclick="startGame()">
+              <i class="ph-bold ph-play"></i> Empezar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen">
+    <div class="game-topbar">
+      <div class="topbar-stat">
+        <i class="ph-bold ph-check-circle stat-icon green"></i>
+        <div>
+          <div class="topbar-num" id="hdr-correct">0</div>
+          <div class="topbar-lbl">Correctas</div>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div id="timer-display" class="game-timer">15:00</div>
+        <div class="prog-wrap">
+          <div id="progress-bar" class="prog-fill"></div>
+        </div>
+        <div class="prog-text"><span id="prog-current">1</span>/<span id="prog-total">0</span></div>
+      </div>
+      <div class="topbar-stat right">
+        <div class="right-text">
+          <div class="topbar-num" id="hdr-errors">0</div>
+          <div class="topbar-lbl">Fallos</div>
+        </div>
+        <i class="ph-bold ph-x-circle stat-icon red"></i>
+      </div>
+    </div>
+
+    <div class="game-body">
+      <div class="game-flag-wrap">
+        <img id="flag-img" src="" alt="Bandera" />
+        <div id="flag-feedback" class="flag-overlay hidden"></div>
+      </div>
+      <div class="game-input-area">
+        <div class="input-row">
+          <input id="answer-input" type="text" placeholder="Nombre del país..." autocomplete="off" spellcheck="false" />
+          <button class="btn-check" id="btn-check"><i class="ph-bold ph-arrow-right"></i></button>
+        </div>
+        <div id="hint-msg" class="hint-msg"></div>
+      </div>
+      <div class="game-actions">
+        <button id="btn-skip" class="action-btn" onclick="skipCurrent()"><i class="ph ph-skip-forward"></i>
+          Pasar</button>
+        <button id="btn-skip-answered" class="action-btn hidden" onclick="loadNext()"><i class="ph ph-arrow-right"></i>
+          Siguiente</button>
+        <button class="action-btn danger" onclick="confirmSurrender()"><i class="ph ph-flag"></i> Rendirse</button>
+      </div>
+      <div id="skipped-section" class="skipped-panel hidden">
+        <div class="skipped-header"><i class="ph ph-pause-circle"></i> Pendientes <span class="skipped-badge"
+            id="skipped-count">0</span></div>
+        <div id="skipped-list" class="skipped-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="results-wrap">
+      <div class="results-hero">
+        <div class="results-icon-ring" id="results-icon-ring"><i class="ph-bold ph-trophy" id="results-icon"></i></div>
+        <h2 id="results-title">¡Ronda completada!</h2>
+        <p id="results-subtitle" class="results-main-stat"></p>
+      </div>
+      <div class="results-stats">
+        <div class="res-card green"><i class="ph-bold ph-check-circle"></i>
+          <div class="res-num" id="res-correct">0</div>
+          <div class="res-lbl">Correctas</div>
+        </div>
+        <div class="res-card red"><i class="ph-bold ph-x-circle"></i>
+          <div class="res-num" id="res-wrong">0</div>
+          <div class="res-lbl">Sin responder</div>
+        </div>
+        <div class="res-card orange"><i class="ph-bold ph-repeat"></i>
+          <div class="res-num" id="res-attempts">0</div>
+          <div class="res-lbl">Intentos fallidos</div>
+        </div>
+        <div class="res-card blue"><i class="ph-bold ph-clock"></i>
+          <div class="res-num" id="res-time">0:00</div>
+          <div class="res-lbl">Tiempo</div>
+        </div>
+      </div>
+      <div class="accuracy-card">
+        <div class="accuracy-top">
+          <span class="accuracy-label"><i class="ph ph-crosshair"></i> Precisión</span>
+          <span id="accuracy-pct" class="accuracy-num">0%</span>
+        </div>
+        <div class="accuracy-track">
+          <div id="accuracy-bar" class="accuracy-fill"></div>
+        </div>
+      </div>
+      <div class="missed-block">
+        <div class="missed-heading"><i class="ph ph-cards"></i> Banderas no acertadas</div>
+        <div id="missed-list" class="missed-grid"></div>
+      </div>
+      <div class="results-actions">
+        <button class="btn-outline" onclick="goHome()"><i class="ph ph-house"></i> Menú</button>
+        <button class="btn-outline" onclick="switchTab('stats')"><i class="ph ph-chart-bar"></i> Ver mis stats</button>
+        <button class="btn-start" onclick="startGame()"><i class="ph-bold ph-play"></i> Jugar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDY -->
+  <div id="screen-study" class="screen">
+    <div class="study-topbar">
+      <div class="study-search-row">
+        <i class="ph ph-magnifying-glass search-icon"></i>
+        <input type="text" id="study-search" placeholder="Buscar país o territorio..." oninput="renderStudy()" />
+      </div>
+      <div class="study-filters">
+        <button class="sf active" onclick="setStudyFilter(this,'all')">Todo</button>
+        <button class="sf" onclick="setStudyFilter(this,'countries')">Países</button>
+        <button class="sf" onclick="setStudyFilter(this,'territories')">Territorios</button>
+        <div class="sf-sep"></div>
+        <button class="sf" onclick="setStudyFilter(this,'europa')">Europa</button>
+        <button class="sf" onclick="setStudyFilter(this,'africa')">África</button>
+        <button class="sf" onclick="setStudyFilter(this,'asia')">Asia</button>
+        <button class="sf" onclick="setStudyFilter(this,'america_norte')">Am. Norte</button>
+        <button class="sf" onclick="setStudyFilter(this,'america_sur')">Am. Sur</button>
+        <button class="sf" onclick="setStudyFilter(this,'oceania')">Oceanía</button>
+      </div>
+      <div id="study-count" class="study-count"></div>
+    </div>
+    <div id="study-grid" class="study-grid"></div>
+  </div>
+
+  <!-- STATS -->
+  <div id="screen-stats" class="screen">
+    <div class="stats-topbar">
+      <div class="stats-summary">
+        <div class="sum-card">
+          <div class="sum-num" id="stat-sessions">0</div>
+          <div class="sum-lbl">Partidas</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-num" id="stat-total-correct">0</div>
+          <div class="sum-lbl">Aciertos totales</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-num" id="stat-flags-seen">0</div>
+          <div class="sum-lbl">Banderas vistas</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-num" id="stat-accuracy">0%</div>
+          <div class="sum-lbl">Precisión global</div>
+        </div>
+      </div>
+      <div class="stats-controls">
+        <button class="stat-filter-btn active" onclick="setStatSort(this,'all')">Todas</button>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'hardest')">Más difíciles</button>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'easiest')">Más fáciles</button>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'unseen')">No jugadas</button>
+        <div class="sf-sep"></div>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'europa')">Europa</button>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'africa')">África</button>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'asia')">Asia</button>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'america_norte')">Am. Norte</button>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'america_sur')">Am. Sur</button>
+        <button class="stat-filter-btn" onclick="setStatSort(this,'oceania')">Oceanía</button>
+        <div class="sf-sep"></div>
+        <button class="stat-filter-btn danger-btn" onclick="clearStats()">Borrar historial</button>
+      </div>
+    </div>
+    <div id="stats-grid" class="sfgrid"></div>
+  </div>
+
+  <script src="countries.js"></script>
+  <script src="game.js"></script>
+</body>
+
+</html>
